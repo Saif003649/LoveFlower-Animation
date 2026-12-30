@@ -1,14 +1,87 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070306" />
-    <title>Love Flower</title>
+    <meta name="theme-color" content="#100711" />
+    <title>Love Flower | Create your dedication</title>
     <link rel="stylesheet" href="./src/styles.css" />
-    <script type="module" src="./src/animation.js"></script>
+    <script type="module" src="./src/input.js"></script>
   </head>
-  <body>
-    <main id="root" aria-label="Animated flower made of text"></main>
+  <body class="input-page">
+    <div class="ambient-glow ambient-glow-one" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow-two" aria-hidden="true"></div>
+    <div class="particle-field" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <main class="creation-shell">
+      <header class="intro">
+        <div class="brand-mark" aria-hidden="true"><span>?</span></div>
+        <p class="eyebrow">A little thing, made with love</p>
+        <h1>Love <em>Flower</em></h1>
+        <p class="subtitle">Create a flower for someone special.</p>
+      </header>
+
+      <form class="love-card" id="love-form" novalidate>
+        <div class="form-heading">
+          <span class="form-heading-line"></span>
+          <p>Your dedication</p>
+          <span class="form-heading-line"></span>
+        </div>
+
+        <div class="name-grid">
+          <label class="field">
+            <span class="field-label">Your name <span class="optional-label">Optional</span></span>
+            <input id="your-name" name="yourName" type="text" autocomplete="name"
+              maxlength="24" placeholder="The one sending love" />
+            <span class="field-error" id="your-name-error" aria-live="polite"></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Recipient name <span class="optional-label">Optional</span></span>
+            <input id="recipient-name" name="recipientName" type="text"
+              maxlength="24" placeholder="Someone wonderful" />
+            <span class="field-error" id="recipient-name-error" aria-live="polite"></span>
+          </label>
+        </div>
+
+        <label class="field message-field">
+          <span class="field-label">Love message</span>
+          <input id="love-message" name="message" type="text" value="LOVE YOU"
+            maxlength="48" required autocomplete="off" />
+          <span class="field-hint">This message will bloom throughout the flower.</span>
+          <span class="field-error" id="message-error" aria-live="polite"></span>
+        </label>
+
+        <fieldset class="palette-fieldset">
+          <legend>Choose a flower color</legend>
+          <div class="palette-options" role="radiogroup" aria-label="Flower color">
+            <label class="palette-option selected" data-palette="rose">
+              <input type="radio" name="colorPreset" value="rose" checked />
+              <span class="palette-swatch swatch-rose"></span><span>Rose</span>
+            </label>
+            <label class="palette-option" data-palette="orchid">
+              <input type="radio" name="colorPreset" value="orchid" />
+              <span class="palette-swatch swatch-orchid"></span><span>Orchid</span>
+            </label>
+            <label class="palette-option" data-palette="ruby">
+              <input type="radio" name="colorPreset" value="ruby" />
+              <span class="palette-swatch swatch-ruby"></span><span>Ruby</span>
+            </label>
+            <label class="palette-option" data-palette="champagne">
+              <input type="radio" name="colorPreset" value="champagne" />
+              <span class="palette-swatch swatch-champagne"></span><span>Champagne</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p class="form-error" id="form-error" role="alert"></p>
+        <button class="generate-button" type="submit">
+          <span>Generate Love Flower</span><span class="button-arrow" aria-hidden="true">?</span>
+        </button>
+        <p class="privacy-note"><span aria-hidden="true">?</span> Names stay in this browser tab and are not sent anywhere.</p>
+      </form>
+      <footer class="page-footer">A flower, written just for you.</footer>
+    </main>
   </body>
 </html>
+

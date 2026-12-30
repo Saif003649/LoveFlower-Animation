@@ -1,21 +1,13 @@
-/**
- * Love Flower settings. Edit values here, then refresh the browser.
- * Color arrays follow the original gradient stops in order.
- */
+/** Shared defaults and safe session handoff for the two-page Love Flower app. */
+export const SESSION_KEY = "love-flower:session:v1";
+
 export const CONFIG = {
-  // Every petal inscription starts with this message.
   message: "LOVE YOU",
-
-  // Optional names. Set showNames to false to hide them without deleting the list.
   names: [],
-  showNames: true,
-
-  // animationSpeed is a multiplier (1 = original speed).
+  showNames: false,
   backgroundColor: "#070306",
   animationSpeed: 1,
   textSize: 84,
-
-  // Original flower gradients: darker/inner color through lighter/outer color.
   colors: {
     petal: ["#3f0619", "#7c0f38", "#bf1f5c", "#e4517f", "#f594b1", "#fcd6df"],
     innerPetal: ["#4a0626", "#9a1050", "#d43c78", "#f287ac"],
@@ -27,22 +19,111 @@ export const CONFIG = {
   }
 };
 
-/** Keep the original 117 text slots so flower geometry stays unchanged. */
+const green = {
+  stem: CONFIG.colors.stem,
+  leaf: CONFIG.colors.leaf,
+  sepal: CONFIG.colors.sepal
+};
+
+// Each preset keeps the original shader gradient stops and flower geometry.
+export const COLOR_PRESETS = {
+  rose: {
+    label: "Rose",
+    swatch: "#d94b82",
+    colors: CONFIG.colors
+  },
+  orchid: {
+    label: "Orchid",
+    swatch: "#a45ac2",
+    colors: {
+      ...green,
+      petal: ["#24102f", "#51206f", "#823d9e", "#b465bf", "#d599df", "#f0d9f5"],
+      innerPetal: ["#291238", "#59216f", "#9442a3", "#d37bdd"],
+      edge: ["#d79cea", "#ead4f0", "#f4dfce"],
+      centre: ["#fff0c7", "#efc77a", "#b45a86"]
+    }
+  },
+  ruby: {
+    label: "Ruby",
+    swatch: "#d43155",
+    colors: {
+      ...green,
+      petal: ["#310718", "#720d2b", "#aa183c", "#d93651", "#f16c78", "#ffd1d3"],
+      innerPetal: ["#3a0820", "#85113b", "#c92b59", "#f08091"],
+      edge: ["#f19aaa", "#ffd1d6", "#f1cf9f"],
+      centre: ["#fff0c7", "#efc77a", "#c65b74"]
+    }
+  },
+  champagne: {
+    label: "Champagne",
+    swatch: "#dda85d",
+    colors: {
+      ...green,
+      petal: ["#4b1724", "#853344", "#bd5a5a", "#de8a72", "#f1b99a", "#ffead4"],
+      innerPetal: ["#4b1a2b", "#944357", "#d47b86", "#f3b7ad"],
+      edge: ["#f7c4ac", "#ffead4", "#f5dbad"],
+      centre: ["#fff0c7", "#e9bd72", "#bb6870"]
+    }
+  }
+};
+
+function cleanText(value, maxLength) {
+  return [...String(value ?? "").normalize("NFC").replace(/[\u0000-\u001f\u007f]/g, " ").trim()]
+    .slice(0, maxLength)
+    .join("");
+}
+
+export function makeSessionPayload(values = {}) {
+  const requestedPreset = String(values.colorPreset ?? "rose");
+  return {
+    yourName: cleanText(values.yourName, 24),
+    recipientName: cleanText(values.recipientName, 24),
+    message: cleanText(values.message, 48) || CONFIG.message,
+    colorPreset: Object.hasOwn(COLOR_PRESETS, requestedPreset) ? requestedPreset : "rose"
+  };
+}
+
+export function readSessionPayload(storage) {
+  try {
+    if (globalThis.__LOVE_FLOWER_PAYLOAD) return makeSessionPayload(globalThis.__LOVE_FLOWER_PAYLOAD);
+    const sessionStore = storage ?? globalThis.sessionStorage;
+    const serialized = sessionStore?.getItem(SESSION_KEY);
+    return serialized ? makeSessionPayload(JSON.parse(serialized)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveFlowerConfig(payload = null) {
+  const safe = makeSessionPayload(payload ?? {});
+  const names = [safe.yourName, safe.recipientName].filter(Boolean);
+  return {
+    ...CONFIG,
+    message: safe.message,
+    names,
+    showNames: names.length > 0,
+    colorPreset: safe.colorPreset,
+    colors: COLOR_PRESETS[safe.colorPreset].colors,
+    yourName: safe.yourName,
+    recipientName: safe.recipientName
+  };
+}
+
+/** Keep the original 117 atlas slots and use the configured inscription. */
 export function buildTextEntries(config = CONFIG) {
-  const fallbackMessage = CONFIG.message;
-  const message = String(config.message ?? fallbackMessage).trim() || fallbackMessage;
+  const message = cleanText(config.message, 48) || CONFIG.message;
   const names = config.showNames
     ? (Array.isArray(config.names) ? config.names : [config.names])
-        .map(name => String(name).trim())
+        .map(name => cleanText(name, 24))
         .filter(Boolean)
     : [];
-  const variants = names.length ? names.map(name => `${message} - ${name}`) : [message];
-  return Array.from({ length: 117 }, (_, index) => ({
-    lang: "Configured", text: variants[index % variants.length], font: "latin"
+  const inscription = names.length ? `${message} - ${names.join(" & ")}` : message;
+  return Array.from({ length: 117 }, () => ({
+    lang: "Configured", text: inscription, font: "latin"
   }));
 }
 
-/** Replace gradient colors while preserving the original stop positions. */
+/** Preserve the original gradient stop positions while applying a selected preset. */
 export function applyConfiguredColors(colors = CONFIG.colors) {
   const positions = {
     petal: [0, .2, .42, .64, .84, 1],

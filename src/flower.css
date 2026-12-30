@@ -1,0 +1,9 @@
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #070306; }
+body.flower-page { min-width: 320px; min-height: 320px; }
+#flower-stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070306; }
+#flower-stage:fullscreen { width: 100vw; height: 100vh; }
+#root { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--flower-background, #070306); }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+@media (max-width: 600px) {
+  .back-to-edit { top: max(13px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); min-height: 36px; padding: 0 10px; font-size: 10px; }
+}
